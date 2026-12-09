@@ -14,10 +14,10 @@ workflows:
           mv temp_model/*/* imggensd2/CoreMLModels/ || mv temp_model/* imggensd2/CoreMLModels/
           rm -rf model.zip temp_model
 
-      - name: Point old Apple repo URL to new aiml-research URL
+      - name: Redirect old Apple repo base URL via Git
         script: |
           git config --global url."https://github.com/apple-aiml-research/ml-stable-diffusion".insteadOf "https://github.com/apple/ml-stable-diffusion"
-          find . -maxdepth 4 \( -name "project.pbxproj" -o -name "Package.resolved" \) -exec sed -i '' 's|https://github.com/apple/ml-stable-diffusion|https://github.com/apple-aiml-research/ml-stable-diffusion|g' {} +
+          git config --global url."https://github.com/apple-aiml-research/ml-stable-diffusion.git".insteadOf "https://github.com/apple/ml-stable-diffusion.git"
 
       - name: Build unsigned iOS app
         script: |
