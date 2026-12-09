@@ -3,6 +3,8 @@ workflows:
     name: Build Complete Stable Diffusion IPA
     instance_type: mac_mini_m2
     max_build_duration: 30
+    environment:
+      xcode: 26.5
     scripts:
       - name: Download compressed Stable Diffusion AI brain
         script: |
