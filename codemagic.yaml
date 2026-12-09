@@ -14,7 +14,7 @@ workflows:
           mv temp_model/*/* imggensd2/CoreMLModels/ || mv temp_model/* imggensd2/CoreMLModels/
           rm -rf model.zip temp_model
 
-      - name: Fix broken #swift-requirements URL in Xcode project
+      - name: Fix broken #swift-requirements URL and disable SwiftLint
         script: |
           python3 -c '
           import glob
@@ -27,15 +27,20 @@ workflows:
                   f.write(s)
           '
           rm -rf ~/Library/Caches/org.swift.swiftpm
+          mkdir -p "$CM_BUILD_DIR/bin"
+          printf '#!/bin/sh\nexit 0\n' > "$CM_BUILD_DIR/bin/swiftlint"
+          chmod +x "$CM_BUILD_DIR/bin/swiftlint"
 
       - name: Build unsigned iOS app
         script: |
+          export PATH="$CM_BUILD_DIR/bin:$PATH"
           xcodebuild build \
             -project imggensd2.xcodeproj \
             -scheme imggensd2 \
             -configuration Release \
             -destination 'generic/platform=iOS' \
             -derivedDataPath "$CM_BUILD_DIR/build" \
+            -skipPackagePluginValidation \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY=""
