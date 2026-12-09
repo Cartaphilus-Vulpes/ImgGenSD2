@@ -14,10 +14,19 @@ workflows:
           mv temp_model/*/* imggensd2/CoreMLModels/ || mv temp_model/* imggensd2/CoreMLModels/
           rm -rf model.zip temp_model
 
-      - name: Redirect old Apple repo base URL via Git
+      - name: Fix broken #swift-requirements URL in Xcode project
         script: |
-          git config --global url."https://github.com/apple-aiml-research/ml-stable-diffusion".insteadOf "https://github.com/apple/ml-stable-diffusion"
-          git config --global url."https://github.com/apple-aiml-research/ml-stable-diffusion.git".insteadOf "https://github.com/apple/ml-stable-diffusion.git"
+          python3 -c '
+          import glob
+          for path in glob.glob("**/project.pbxproj", recursive=True) + glob.glob("**/Package.resolved", recursive=True):
+              with open(path, "r") as f:
+                  s = f.read()
+              s = s.replace("https://github.com/apple/ml-stable-diffusion#swift-requirements", "https://github.com/apple-aiml-research/ml-stable-diffusion")
+              s = s.replace("https://github.com/apple/ml-stable-diffusion", "https://github.com/apple-aiml-research/ml-stable-diffusion")
+              with open(path, "w") as f:
+                  f.write(s)
+          '
+          rm -rf ~/Library/Caches/org.swift.swiftpm
 
       - name: Build unsigned iOS app
         script: |
